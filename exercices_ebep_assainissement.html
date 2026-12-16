@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercices EBEP – L'assainissement – Bac Pro TP</title>
+<style>
+  :root{
+    --bleu:#1a5276; --bleu-fonce:#0e2f47; --vert:#1e8449; --rouge:#c0392b;
+    --jaune:#f9e79f; --gris:#f4f6f7; --taille:1.15rem;
+  }
+  *{box-sizing:border-box;}
+  body{font-family:Verdana,Geneva,sans-serif;margin:0;background:var(--gris);color:#1c2833;font-size:var(--taille);line-height:1.7;}
+  header{background:var(--bleu);color:#fff;padding:18px 14px;text-align:center;}
+  header h1{margin:0;font-size:1.4em;}
+  header p{margin:4px 0 0;font-size:.9em;}
+  /* Barre d'accessibilité */
+  .access{background:var(--jaune);padding:10px 14px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;border-bottom:3px solid #b7950b;}
+  .access label{font-weight:bold;font-size:.85em;display:flex;align-items:center;gap:6px;cursor:pointer;}
+  .access input[type=checkbox]{width:22px;height:22px;cursor:pointer;}
+  .scorebar{background:var(--bleu-fonce);color:#fff;padding:10px;text-align:center;font-size:1.1em;font-weight:bold;}
+  .scorebar button{margin-left:14px;background:#d5dbdb;border:none;border-radius:8px;padding:8px 14px;font-weight:bold;cursor:pointer;font-size:.8em;}
+  nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:10px;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 2px 5px rgba(0,0,0,.15);}
+  nav button{border:3px solid var(--bleu);background:#fff;color:var(--bleu);padding:10px 14px;border-radius:14px;cursor:pointer;font-size:.85em;font-weight:bold;font-family:inherit;}
+  nav button.active{background:var(--bleu);color:#fff;}
+  main{max-width:820px;margin:0 auto;padding:16px;}
+  section.chapitre{display:none;}
+  section.chapitre.visible{display:block;}
+  h2.titre-chap{color:var(--bleu);font-size:1.5em;margin:20px 0 10px;display:flex;gap:10px;align-items:center;}
+  .rappel{background:var(--jaune);border:3px solid #b7950b;border-radius:12px;padding:12px 16px;margin:12px 0;font-size:.95em;}
+  .exo{background:#fff;border:3px solid #aab7b8;border-radius:16px;margin:16px 0;padding:16px;}
+  .exo h3{margin:0 0 10px;color:var(--bleu);font-size:1.1em;}
+  .consigne{font-size:1em;background:#ebf5fb;border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start;}
+  .btn-audio{background:#fdebd0;border:2px solid #ca6f1e;border-radius:12px;cursor:pointer;font-size:1em;padding:6px 10px;flex-shrink:0;}
+  /* Question */
+  .q{border:3px solid #d5dbdb;border-radius:12px;padding:12px;margin:12px 0;background:#fbfcfc;}
+  .q .enonce{display:flex;gap:10px;align-items:flex-start;font-weight:bold;}
+  .q .boutons{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap;}
+  .q .boutons button{flex:1;min-width:130px;font-size:1.05em;font-weight:bold;padding:14px 10px;border-radius:12px;cursor:pointer;border:3px solid var(--bleu);background:#fff;color:var(--bleu);font-family:inherit;}
+  .q .boutons button:hover:not(:disabled){background:#ebf5fb;}
+  .q.bonne{border-color:var(--vert);background:#eafaf1;}
+  .q.mauvaise{border-color:var(--rouge);background:#fdedec;}
+  .q .boutons button.btn-juste{background:var(--vert) !important;border-color:var(--vert) !important;color:#fff !important;}
+  .q .boutons button.btn-faux-choix{background:var(--rouge) !important;border-color:var(--rouge) !important;color:#fff !important;}
+  .q .boutons button:disabled{cursor:default;opacity:.85;}
+  .feedback{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.95em;}
+  .feedback.show{display:flex;gap:8px;align-items:flex-start;}
+  .feedback.ok{background:#d5f5e3;border:2px solid var(--vert);}
+  .feedback.ko{background:#fadbd8;border:2px solid var(--rouge);}
+  .feedback .emoji{font-size:1.6em;flex-shrink:0;}
+  /* Appariement */
+  .match-row{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap;padding:8px;border-radius:10px;border:2px solid #d5dbdb;}
+  .match-row.bonne{border-color:var(--vert);background:#eafaf1;}
+  .match-row.mauvaise{border-color:var(--rouge);background:#fdedec;}
+  .match-row .gauche{flex:0 0 auto;font-weight:bold;background:#ebf5fb;padding:10px 14px;border-radius:10px;font-size:1.1em;}
+  .match-row select{flex:1;min-width:200px;padding:10px;font-size:1em;border:2px solid var(--bleu);border-radius:10px;font-family:inherit;}
+  /* Classement */
+  .pool{background:#ebf5fb;border:3px dashed var(--bleu);border-radius:12px;padding:12px;min-height:60px;display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;justify-content:center;}
+  .carte{background:#fff;border:3px solid var(--bleu);color:var(--bleu);padding:12px 16px;border-radius:24px;cursor:pointer;font-weight:bold;font-size:1em;user-select:none;}
+  .carte.selected{background:#f39c12;border-color:#f39c12;color:#fff;}
+  .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;}
+  .bucket{border:3px solid #aab7b8;border-radius:12px;padding:10px;min-height:120px;background:#fbfcfc;text-align:center;}
+  .bucket h4{margin:0 0 10px;font-size:1.05em;color:var(--bleu);}
+  .bucket.selected{border-color:#f39c12;background:#fef5e7;}
+  .carte.inbucket{background:#ebf5fb;}
+  .fin-exo{display:none;margin-top:12px;padding:12px;border-radius:12px;font-weight:bold;font-size:1.05em;text-align:center;}
+  .fin-exo.show{display:block;}
+  .fin-exo.ok{background:#d5f5e3;border:3px solid var(--vert);}
+  .footer-note{text-align:center;font-size:.8em;color:#5d6d7e;padding:18px;}
+  /* Mode dys : espacement des lettres et mots */
+  body.mode-dys{letter-spacing:1.5px;word-spacing:4px;line-height:2.1;}
+  /* Mode contraste élevé */
+  body.mode-contraste{background:#000;color:#fff;}
+  body.mode-contraste header{background:#000;border-bottom:4px solid #fff;}
+  body.mode-contraste .exo{background:#111;border-color:#fff;}
+  body.mode-contraste .q,body.mode-contraste .match-row,body.mode-contraste .bucket{background:#111;border-color:#fff;}
+  body.mode-contraste .q .enonce,body.mode-contraste .exo h3,body.mode-contraste h2.titre-chap{color:#fff;}
+  body.mode-contraste .q .boutons button{background:#000;color:#fff;border-color:#fff;}
+  body.mode-contraste .rappel,body.mode-contraste .consigne{background:#111;color:#fff;}
+  body.mode-contraste .carte{background:#000;color:#fff;border-color:#fff;}
+  body.mode-contraste .fin-exo.ok,body.mode-contraste .feedback.ok{background:#062d17;color:#fff;}
+  @media (max-width:600px){
+    .match-row .gauche{flex-basis:100%;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>💧 L'assainissement – version facile</h1>
+  <p>Bac Pro Travaux Publics – à partir du dossier « Les réseaux d'assainissement »</p>
+</header>
+
+<div class="access" role="group" aria-label="Options d'accessibilité">
+  <label><input type="checkbox" id="opt-dys" onchange="basculerDys()"> 🔤 Écriture aérée (dys)</label>
+  <label><input type="checkbox" id="opt-contraste" onchange="basculerContraste()"> 🌗 Contraste élevé</label>
+  <label><input type="checkbox" id="opt-audio-auto" checked onchange="rien()"> 🔊 Aide vocale activée</label>
+</div>
+
+<div class="scorebar">
+  <span id="etoiles">⭐ 0 étoile</span>
+  <button onclick="toutRecommencer()">🔄 Tout recommencer</button>
+</div>
+
+<nav id="nav" aria-label="Choix du chapitre"></nav>
+
+<main>
+
+<div class="rappel">📌 <b>Les mots à connaître :</b> <b>EU</b> = eaux usées &nbsp;•&nbsp; <b>EP</b> = eaux pluviales &nbsp;•&nbsp; <b>STEP</b> = station d'épuration &nbsp;•&nbsp; <b>ANC</b> = assainissement non collectif.
+<button class="btn-audio" onclick="lire('Les mots à connaître : E U : eaux usées. E P : eaux pluviales. S T E P : station d\'épuration. A N C : assainissement non collectif.')" aria-label="Lire les mots à connaître">🔊</button></div>
+
+<!-- ================= CHAPITRE 1 ================= -->
+<section class="chapitre" id="chap1">
+  <h2 class="titre-chap">🌍 1. Le cycle de l'eau</h2>
+  <div class="rappel">☀️ Le soleil et la pesanteur font circuler l'eau : dans le ciel, sur la terre, dans le sol. L'eau tourne sans s'arrêter.
+  <button class="btn-audio" onclick="lireTexte(this)" aria-label="Lire le rappel">🔊</button></div>
+
+  <div class="exo">
+    <h3>✅❌ Vrai ou Faux ?</h3>
+    <div class="consigne"><button class="btn-audio" onclick="lire('Vrai ou faux ? Lis bien chaque phrase. Clique sur Vrai ou sur Faux. Une bonne réponse donne une étoile.')" aria-label="Lire la consigne">🔊</button>
+      <span>Lis la phrase. Clique sur <b>Vrai</b> ou sur <b>Faux</b>.</span></div>
+
+    <div class="q" data-expl="Vrai ! ☀️ C'est le soleil et la pesanteur qui font circuler l'eau dans le ciel, sur la terre et dans le sol.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>1. ☀️ C'est le soleil qui fait circuler l'eau sur la Terre.</span></div>
+      <div class="boutons"><button onclick="repondre(this,true)">VRAI</button><button onclick="repondre(this,false)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Vrai ! 🌧️ L'eau retombe du ciel : pluie, neige ou grêle.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>2. 🌧️ La pluie, la neige et la grêle tombent du ciel.</span></div>
+      <div class="boutons"><button onclick="repondre(this,true)">VRAI</button><button onclick="repondre(this,false)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Vrai ! 💧 Le ruissellement : l'eau coule à la surface, vers les rivières et la mer.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>3. 💧 Le <b>ruissellement</b> : l'eau coule sur le sol, vers les rivières et la mer.</span></div>
+      <div class="boutons"><button onclick="repondre(this,true)">VRAI</button><button onclick="repondre(this,false)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Faux ! ❌ L'eau qui sort de la STEP n'est PAS potable. On ne peut pas la boire.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>4. 🚱 L'eau qui sort de la station d'épuration (la STEP) est potable : on peut la boire.</span></div>
+      <div class="boutons"><button onclick="repondre(this,false)">VRAI</button><button onclick="repondre(this,true)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Faux ! ❌ Sur une route imperméable, l'eau ne rentre pas dans le sol. Elle ruisselle !">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>5. 🛣️ Sur une route étanche, l'eau de pluie rentre dans le sol.</span></div>
+      <div class="boutons"><button onclick="repondre(this,false)">VRAI</button><button onclick="repondre(this,true)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+    <div class="fin-exo" id="fin-vf1"></div>
+  </div>
+</section>
+
+<!-- ================= CHAPITRE 2 ================= -->
+<section class="chapitre" id="chap2">
+  <h2 class="titre-chap">🏠 2. L'assainissement</h2>
+  <div class="rappel">🧹 L'assainissement : on ramasse les eaux sales, on les transporte dans les canalisations, on les nettoie à la STEP, puis on les rend à la nature.
+  <button class="btn-audio" onclick="lireTexte(this)" aria-label="Lire le rappel">🔊</button></div>
+
+  <div class="exo">
+    <h3>🔗 Relie chaque sigle à sa signification</h3>
+    <div class="consigne"><button class="btn-audio" onclick="lire('Choisis la bonne signification pour chaque sigle dans la liste.')" aria-label="Lire la consigne">🔊</button>
+      <span>Choisis la bonne signification dans la liste.</span></div>
+
+    <div class="match-row" data-bon="Eaux usées" data-expl="EU = eaux usées : l'eau sale de la maison.">
+      <span class="gauche">EU</span>
+      <select aria-label="Signification de EU"><option value="">— Choisir… —</option><option>Eaux usées</option><option>Eaux pluviales</option><option>Station d'épuration</option><option>Eaux-vannes</option></select>
+    </div>
+    <div class="match-row" data-bon="Eaux pluviales" data-expl="EP = eaux pluviales : l'eau de la pluie.">
+      <span class="gauche">EP</span>
+      <select aria-label="Signification de EP"><option value="">— Choisir… —</option><option>Eaux pluviales</option><option>Eaux usées</option><option>Station d'épuration</option><option>Toilettes</option></select>
+    </div>
+    <div class="match-row" data-bon="Station d'épuration" data-expl="STEP = station d'épuration : l'usine qui nettoie les eaux usées.">
+      <span class="gauche">STEP</span>
+      <select aria-label="Signification de STEP"><option value="">— Choisir… —</option><option>Station d'épuration</option><option>Eaux pluviales</option><option>Eaux usées</option><option>Toilettes</option></select>
+    </div>
+    <div class="match-row" data-bon="Eaux-vannes" data-expl="EV = eaux-vannes : l'eau des toilettes.">
+      <span class="gauche">EV</span>
+      <select aria-label="Signification de EV"><option value="">— Choisir… —</option><option>Eaux-vannes</option><option>Eaux pluviales</option><option>Station d'épuration</option><option>Eaux de pluie</option></select>
+    </div>
+    <div class="match-row" data-bon="Assainissement non collectif" data-expl="ANC = assainissement non collectif : le traitement près de la maison, sans réseau public.">
+      <span class="gauche">ANC</span>
+      <select aria-label="Signification de ANC"><option value="">— Choisir… —</option><option>Assainissement non collectif</option><option>Assainissement collectif</option><option>Station d'épuration</option><option>Eaux usées</option></select>
+    </div>
+    <div class="fin-exo" id="fin-match2"></div>
+  </div>
+
+  <div class="exo">
+    <h3>✅❌ Vrai ou Faux ?</h3>
+    <div class="consigne"><button class="btn-audio" onclick="lire('Vrai ou faux ? Clique sur Vrai ou sur Faux.')" aria-label="Lire la consigne">🔊</button>
+      <span>Clique sur <b>Vrai</b> ou sur <b>Faux</b>.</span></div>
+
+    <div class="q" data-expl="Vrai ! ✅ En ANC, les eaux sont traitées près de la maison, sans réseau public.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>1. 🏡 En ANC, les eaux sont traitées près de la maison.</span></div>
+      <div class="boutons"><button onclick="repondre(this,true)">VRAI</button><button onclick="repondre(this,false)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Faux ! ❌ Une fosse seule ne suffit pas. Ce n'est pas un traitement complet.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>2. 🕳️ Une fosse seule suffit pour bien traiter les eaux.</span></div>
+      <div class="boutons"><button onclick="repondre(this,false)">VRAI</button><button onclick="repondre(this,true)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Vrai ! ✅ Le SPANC contrôle les installations ANC.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>3. 👷 Le SPANC contrôle les installations d'assainissement non collectif.</span></div>
+      <div class="boutons"><button onclick="repondre(this,true)">VRAI</button><button onclick="repondre(this,false)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Vrai ! ✅ L'eau descend dans les canalisations. C'est la gravité.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>4. ⬇️ Dans les canalisations, l'eau avance le plus souvent en descendant (gravité).</span></div>
+      <div class="boutons"><button onclick="repondre(this,true)">VRAI</button><button onclick="repondre(this,false)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+    <div class="fin-exo" id="fin-vf2"></div>
+  </div>
+</section>
+
+<!-- ================= CHAPITRE 3 ================= -->
+<section class="chapitre" id="chap3">
+  <h2 class="titre-chap">🚿 3. Les eaux de la maison et de la pluie</h2>
+  <div class="rappel">💧 Il y a plusieurs sortes d'eaux : celles de la maison (douche, toilettes, cuisine) et celle de la pluie (toit, route, parking).
+  <button class="btn-audio" onclick="lireTexte(this)" aria-label="Lire le rappel">🔊</button></div>
+
+  <div class="exo">
+    <h3>🗂️ Range chaque carte dans la bonne boîte</h3>
+    <div class="consigne"><button class="btn-audio" onclick="lire('Range chaque carte. Clique sur une carte, puis clique sur la bonne boîte : eaux usées ou eaux pluviales.')" aria-label="Lire la consigne">🔊</button>
+      <span>Clique sur une carte, puis sur la bonne boîte.</span></div>
+    <div id="zone-classement3"></div>
+    <div class="fin-exo" id="fin-cl3"></div>
+  </div>
+
+  <div class="exo">
+    <h3>✅❌ Vrai ou Faux ? Une eau claire peut être sale !</h3>
+    <div class="consigne"><button class="btn-audio" onclick="lire('Vrai ou faux ? Attention, pièges !')" aria-label="Lire la consigne">🔊</button>
+      <span>Clique sur <b>Vrai</b> ou sur <b>Faux</b>.</span></div>
+
+    <div class="q" data-expl="Faux ! ❌ Une eau claire peut être polluée. La couleur ne suffit pas pour savoir.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>1. 🥛 Une eau claire est toujours propre.</span></div>
+      <div class="boutons"><button onclick="repondre(this,false)">VRAI</button><button onclick="repondre(this,true)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Faux ! ❌ Une grille arrête les gros déchets. Mais les polluants invisibles passent au travers !">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>2. 🕸️ Une grille arrête tous les polluants.</span></div>
+      <div class="boutons"><button onclick="repondre(this,false)">VRAI</button><button onclick="repondre(this,true)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Vrai ! ✅ Le sable, ce sont des particules : on peut les voir.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>3. 🏖️ Le sable dans l'eau, c'est une pollution qu'on peut voir.</span></div>
+      <div class="boutons"><button onclick="repondre(this,true)">VRAI</button><button onclick="repondre(this,false)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Faux ! ❌ On ne choisit pas le réseau avec la couleur de l'eau. Il faut lire les plans et vérifier !">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>4. 🎨 On choisit le réseau de rejet avec la couleur de l'eau.</span></div>
+      <div class="boutons"><button onclick="repondre(this,false)">VRAI</button><button onclick="repondre(this,true)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+    <div class="fin-exo" id="fin-vf3"></div>
+  </div>
+</section>
+
+<!-- ================= CHAPITRE 4 ================= -->
+<section class="chapitre" id="chap4">
+  <h2 class="titre-chap">🛠️ 4. Les deux réseaux</h2>
+  <div class="rappel">🛠️ <b>Unitaire</b> : une seule canalisation pour EU + pluie. <b>Séparatif</b> : deux canalisations, une pour les EU, une pour les EP.
+  <button class="btn-audio" onclick="lireTexte(this)" aria-label="Lire le rappel">🔊</button></div>
+
+  <div class="exo">
+    <h3>✅❌ Vrai ou Faux ?</h3>
+    <div class="consigne"><button class="btn-audio" onclick="lire('Vrai ou faux ?')" aria-label="Lire la consigne">🔊</button>
+      <span>Clique sur <b>Vrai</b> ou sur <b>Faux</b>.</span></div>
+
+    <div class="q" data-expl="Vrai ! ✅ Unitaire = tout dans une seule canalisation : eaux usées et pluie.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>1. 1️⃣ Réseau <b>unitaire</b> : tout part dans une seule canalisation.</span></div>
+      <div class="boutons"><button onclick="repondre(this,true)">VRAI</button><button onclick="repondre(this,false)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Vrai ! ✅ Séparatif = deux canalisations : une pour les eaux usées, une pour les eaux de pluie.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>2. 2️⃣ Réseau <b>séparatif</b> : deux canalisations, une pour les EU, une pour les EP.</span></div>
+      <div class="boutons"><button onclick="repondre(this,true)">VRAI</button><button onclick="repondre(this,false)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Vrai ! ⚠️ Les WC vont vers le réseau EP : l'eau sale va dans la nature sans être nettoyée. Ça pollue !">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>3. 🚽⚠️ Les WC branchés sur les eaux pluviales : ça pollue la nature.</span></div>
+      <div class="boutons"><button onclick="repondre(this,true)">VRAI</button><button onclick="repondre(this,false)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Vrai ! ⚠️ La gouttière vers les EU : trop d'eau à la STEP quand il pleut. Ça déborde !">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>4. 🌧️⚠️ La gouttière branchée sur les eaux usées : trop d'eau pour la STEP quand il pleut.</span></div>
+      <div class="boutons"><button onclick="repondre(this,true)">VRAI</button><button onclick="repondre(this,false)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Faux ! ❌ On ne peut pas deviner avec la couleur du tampon. Il faut lire le plan et vérifier avec le service.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>5. 🎨 On peut connaître le réseau avec la couleur du tampon.</span></div>
+      <div class="boutons"><button onclick="repondre(this,false)">VRAI</button><button onclick="repondre(this,true)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+    <div class="fin-exo" id="fin-vf4"></div>
+  </div>
+</section>
+
+<!-- ================= CHAPITRE 5 ================= -->
+<section class="chapitre" id="chap5">
+  <h2 class="titre-chap">🔌 5. Les branchements</h2>
+  <div class="rappel">🔌 Le branchement relie la maison au collecteur public. On vérifie toujours avant de reboucher la tranchée !
+  <button class="btn-audio" onclick="lireTexte(this)" aria-label="Lire le rappel">🔊</button></div>
+
+  <div class="exo">
+    <h3>✅❌ Vrai ou Faux ?</h3>
+    <div class="consigne"><button class="btn-audio" onclick="lire('Vrai ou faux ?')" aria-label="Lire la consigne">🔊</button>
+      <span>Clique sur <b>Vrai</b> ou sur <b>Faux</b>.</span></div>
+
+    <div class="q" data-expl="Vrai ! ✅ Le branchement relie la maison au collecteur public.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>1. 🏠 Le branchement relie la maison au collecteur public.</span></div>
+      <div class="boutons"><button onclick="repondre(this,true)">VRAI</button><button onclick="repondre(this,false)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Faux ! ❌ La canalisation la plus proche n'est pas toujours la bonne ! Il faut lire le plan.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>2. 📏 La canalisation la plus proche est toujours la bonne.</span></div>
+      <div class="boutons"><button onclick="repondre(this,false)">VRAI</button><button onclick="repondre(this,true)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Faux ! ❌ La couleur du couvercle ne suffit pas. Il faut vérifier sur le plan.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>3. 🎨 La couleur du couvercle suffit pour savoir ce qu'il y a dedans.</span></div>
+      <div class="boutons"><button onclick="repondre(this,false)">VRAI</button><button onclick="repondre(this,true)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Vrai ! ✅ On vérifie chaque tuyau AVANT de reboucher la tranchée. Sinon, c'est cher et polluant !">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>4. 🕳️ On vérifie les branchements avant de reboucher la tranchée.</span></div>
+      <div class="boutons"><button onclick="repondre(this,true)">VRAI</button><button onclick="repondre(this,false)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+    <div class="fin-exo" id="fin-vf5"></div>
+  </div>
+</section>
+
+<!-- ================= CHAPITRE 6 ================= -->
+<section class="chapitre" id="chap6">
+  <h2 class="titre-chap">🌧️ 6. L'eau de pluie</h2>
+  <div class="rappel">🌧️ On ralentit l'eau de pluie, on la garde, on la laisse entrer dans le sol si le terrain le permet.
+  <button class="btn-audio" onclick="lireTexte(this)" aria-label="Lire le rappel">🔊</button></div>
+
+  <div class="exo">
+    <h3>🗂️ À quoi sert chaque aménagement ?</h3>
+    <div class="consigne"><button class="btn-audio" onclick="lire('Choisis la bonne fonction pour chaque aménagement.')" aria-label="Lire la consigne">🔊</button>
+      <span>Choisis la bonne fonction dans la liste.</span></div>
+
+    <div class="match-row" data-bon="Une fosse peu profonde avec des plantes : elle ralentit l'eau et la garde" data-expl="La noue végétalisée : elle ralentit et stocke l'eau, et l'infiltre si le sol le permet.">
+      <span class="gauche">🌱 Une noue</span>
+      <select aria-label="Fonction d'une noue"><option value="">— Choisir… —</option><option>Une fosse peu profonde avec des plantes : elle ralentit l'eau et la garde</option><option>Un grand trou : il garde l'eau puis la rend petit à petit</option><option>Un sol qui laisse passer l'eau</option><option>Un toit avec des plantes</option></select>
+    </div>
+    <div class="match-row" data-bon="Un grand trou : il garde l'eau puis la rend petit à petit" data-expl="Le bassin de rétention : il garde l'eau puis la restitue progressivement.">
+      <span class="gauche">🏞️ Un bassin de rétention</span>
+      <select aria-label="Fonction d'un bassin de rétention"><option value="">— Choisir… —</option><option>Un grand trou : il garde l'eau puis la rend petit à petit</option><option>Une fosse peu profonde avec des plantes : elle ralentit l'eau et la garde</option><option>Un toit avec des plantes</option><option>Un sol qui laisse passer l'eau</option></select>
+    </div>
+    <div class="match-row" data-bon="Un sol qui laisse passer l'eau" data-expl="Le revêtement perméable : l'eau traverse et va dans le sol.">
+      <span class="gauche">🧱 Un revêtement perméable</span>
+      <select aria-label="Fonction d'un revêtement perméable"><option value="">— Choisir… —</option><option>Un sol qui laisse passer l'eau</option><option>Un grand trou : il garde l'eau puis la rend petit à petit</option><option>Une fosse peu profonde avec des plantes</option><option>Un toit avec des plantes</option></select>
+    </div>
+    <div class="match-row" data-bon="Un toit avec des plantes" data-expl="La toiture végétalisée : elle garde une partie de la pluie.">
+      <span class="gauche">🌿 Une toiture végétalisée</span>
+      <select aria-label="Fonction d'une toiture végétalisée"><option value="">— Choisir… —</option><option>Un toit avec des plantes</option><option>Un sol qui laisse passer l'eau</option><option>Un grand trou : il garde l'eau puis la rend petit à petit</option><option>Une fosse peu profonde avec des plantes</option></select>
+    </div>
+    <div class="fin-exo" id="fin-match6"></div>
+  </div>
+
+  <div class="exo">
+    <h3>✅❌ Vrai ou Faux ?</h3>
+    <div class="consigne"><button class="btn-audio" onclick="lire('Vrai ou faux ?')" aria-label="Lire la consigne">🔊</button>
+      <span>Clique sur <b>Vrai</b> ou sur <b>Faux</b>.</span></div>
+
+    <div class="q" data-expl="Faux ! ❌ On ne peut pas infiltrer partout. Il faut vérifier le sol, la nappe et les maisons autour.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>1. 🕳️ On peut infiltrer l'eau de pluie partout, sur tous les terrains.</span></div>
+      <div class="boutons"><button onclick="repondre(this,false)">VRAI</button><button onclick="repondre(this,true)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Vrai ! ✅ Avant d'infiltrer : on vérifie le sol, la nappe et les fondations.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>2. 🔍 Avant d'infiltrer, on vérifie le sol et la nappe.</span></div>
+      <div class="boutons"><button onclick="repondre(this,true)">VRAI</button><button onclick="repondre(this,false)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Faux ! ❌ Garder l'eau, ce n'est pas la même chose que l'envoyer dans le sol. Un bassin peut rendre l'eau à la rivière.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>3. 💧 Garder l'eau dans un bassin, c'est forcément l'infiltrer dans le sol.</span></div>
+      <div class="boutons"><button onclick="repondre(this,false)">VRAI</button><button onclick="repondre(this,true)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+
+    <div class="q" data-expl="Vrai ! ✅ La gestion à la source : on ralentit l'eau avant qu'elle arrive dans les canalisations.">
+      <div class="enonce"><button class="btn-audio" onclick="lireQuestion(this)" aria-label="Lire la question">🔊</button>
+        <span>4. 🐢 La gestion à la source ralentit l'eau avant les canalisations.</span></div>
+      <div class="boutons"><button onclick="repondre(this,true)">VRAI</button><button onclick="repondre(this,false)">FAUX</button></div>
+      <div class="feedback"><span class="emoji"></span><span class="texte"></span></div>
+    </div>
+    <div class="fin-exo" id="fin-vf6"></div>
+  </div>
+</section>
+
+<p class="footer-note">Version adaptée EBEP – construite exclusivement à partir du « Dossier ressources – Les réseaux d'assainissement » – Bac Pro Travaux Publics, session 2026.</p>
+
+</main>
+
+<script>
+"use strict";
+
+/* ================= AIDE VOCALE ================= */
+function audioActif(){
+  const cb = document.getElementById("opt-audio-auto");
+  return cb ? cb.checked : true;
+}
+function lire(texte){
+  if(!audioActif()) return;
+  if(typeof speechSynthesis === "undefined") return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(texte);
+  u.lang = "fr-FR";
+  u.rate = 0.95;
+  speechSynthesis.speak(u);
+}
+function lireQuestion(btn){
+  const enonce = btn.parentElement.querySelector("span");
+  const q = btn.closest(".q");
+  lire(enonce.textContent.replace(/\s+/g, " ").trim() + ". Vrai ou faux ?");
+}
+function lireTexte(btn){
+  lire(btn.parentElement.textContent.replace("🔊", "").replace(/\s+/g, " ").trim());
+}
+function rien(){}
+
+/* ================= ACCESSIBILITÉ ================= */
+function basculerDys(){
+  document.body.classList.toggle("mode-dys", document.getElementById("opt-dys").checked);
+}
+function basculerContraste(){
+  document.body.classList.toggle("mode-contraste", document.getElementById("opt-contraste").checked);
+}
+
+/* ================= SCORE ================= */
+let etoiles = 0;
+const TOTAL_ETOILES = document.querySelectorAll(".q, .match-row").length + 7;
+
+function majScore(){
+  const el = document.getElementById("etoiles");
+  if(etoiles >= TOTAL_ETOILES){
+    el.textContent = "🎉 ⭐ " + etoiles + " / " + TOTAL_ETOILES + " étoiles – BRAVO !";
+  } else {
+    el.textContent = "⭐ " + etoiles + " / " + TOTAL_ETOILES + " étoiles";
+  }
+}
+
+/* ================= VRAI / FAUX : correction immédiate ================= */
+function repondre(btn, valeurCliqueEstBonne){
+  const q = btn.closest(".q");
+  const boutons = q.querySelectorAll(".boutons button");
+  if(q.dataset.fait) return;
+  q.dataset.fait = "1";
+  boutons.forEach(function(b){ b.disabled = true; });
+
+  const fb = q.querySelector(".feedback");
+  const emoji = q.querySelector(".emoji");
+  const texte = q.querySelector(".texte");
+
+  if(valeurCliqueEstBonne){
+    q.classList.add("bonne");
+    btn.classList.add("btn-juste");
+    emoji.textContent = "🎉";
+    texte.textContent = q.dataset.expl;
+    fb.classList.add("show", "ok");
+    etoiles++;
+    lire("Bravo ! " + q.dataset.expl.replace(/⚠️|❌|✅|🎉/g, ""));
+  } else {
+    q.classList.add("mauvaise");
+    btn.classList.add("btn-faux-choix");
+    emoji.textContent = "💪";
+    texte.textContent = "Presque ! " + q.dataset.expl;
+    fb.classList.add("show", "ko");
+    lire("Presque. " + q.dataset.expl.replace(/⚠️|❌|✅|🎉/g, ""));
+  }
+  verifierFinExo(q.closest(".exo"));
+  majScore();
+}
+
+/* ================= APPARIEMENT : vérification immédiate ================= */
+function initMatch(){
+  document.querySelectorAll(".match-row").forEach(function(row){
+    const sel = row.querySelector("select");
+    sel.addEventListener("change", function(){
+      if(row.dataset.fait) return;
+      row.dataset.fait = "1";
+      sel.disabled = true;
+      if(sel.value === row.dataset.bon){
+        row.classList.add("bonne");
+        etoiles++;
+        lire("Bravo ! " + (row.dataset.expl || ""));
+      } else {
+        row.classList.add("mauvaise");
+        lire("Presque. " + (row.dataset.expl || ""));
+      }
+      verifierFinExo(row.closest(".exo"));
+      majScore();
+    });
+  });
+}
+
+/* ================= CLASSEMENT ================= */
+function initClassement3(){
+  const zone = document.getElementById("zone-classement3");
+  const cartes = [
+    {t: "🚽 Les toilettes", bon: 0},
+    {t: "🚿 La douche", bon: 0},
+    {t: "🍳 La cuisine", bon: 0},
+    {t: "🧺 La machine à laver", bon: 0},
+    {t: "🌧️ La pluie sur le toit", bon: 1},
+    {t: "🛣️ La pluie sur la route", bon: 1},
+    {t: "🅿️ La pluie sur le parking", bon: 1}
+  ];
+  const buckets = ["🚰 Eaux usées (EU)", "🌧️ Eaux pluviales (EP)"];
+  let selection = null;
+  const placement = {};
+  const recompensees = new Set();
+
+  let html = '<div class="pool" id="pool3"></div><div class="buckets"><div class="bucket" data-b="0" id="bucket3-0"><h4>' + buckets[0] + '</h4><div></div></div>' +
+             '<div class="bucket" data-b="1" id="bucket3-1"><h4>' + buckets[1] + '</h4><div></div></div></div>';
+  zone.innerHTML = html;
+  const ordre = cartes.map(function(_, i){ return i; }).sort(function(){ return Math.random() - 0.5; });
+  zone.dataset.ordre = ordre.join(",");
+
+  function afficher(){
+    const pool = document.getElementById("pool3");
+    let ph = "";
+    ordre.forEach(function(i){
+      const c = cartes[i];
+      if(placement[i] === undefined){
+        ph += '<span class="carte' + (selection === i ? ' selected' : '') + '" data-i="' + i + '">' + c.t + '</span>';
+      }
+    });
+    pool.innerHTML = ph || '<span style="color:#5d6d7e;">Toutes les cartes sont rangées 👍</span>';
+    [0, 1].forEach(function(b){
+      const cont = document.getElementById("bucket3-" + b).querySelector("div");
+      let bh = "";
+      ordre.forEach(function(i){
+        if(placement[i] === b){
+          bh += '<span class="carte inbucket" data-i="' + i + '">' + cartes[i].t + '</span> ';
+        }
+      });
+      cont.innerHTML = bh;
+    });
+  }
+
+  zone.addEventListener("click", function(ev){
+    const el = ev.target.closest(".carte");
+    if(el){
+      const i = parseInt(el.dataset.i, 10);
+      if(placement[i] !== undefined){ delete placement[i]; selection = null; }
+      else { selection = (selection === i ? null : i); }
+      afficher();
+      return;
+    }
+    const bk = ev.target.closest(".bucket");
+    if(bk && selection !== null){
+      const i = selection;
+      placement[i] = parseInt(bk.dataset.b, 10);
+      selection = null;
+      if(placement[i] === cartes[i].bon){
+        if(!recompensees.has(i)){ recompensees.add(i); etoiles++; }
+        lire("Bravo ! C'est bien rangé.");
+      } else {
+        lire("Presque. Réfléchis encore : cette carte n'est pas à sa place.");
+      }
+      afficher();
+      const toutPlace = ordre.every(function(j){ return placement[j] !== undefined; });
+      if(toutPlace){
+        const fin = document.getElementById("fin-cl3");
+        const bonnes = ordre.filter(function(j){ return placement[j] === cartes[j].bon; }).length;
+        fin.className = "fin-exo show " + (bonnes === ordre.length ? "ok" : "ok");
+        fin.textContent = bonnes === ordre.length
+          ? "🎉 Parfait ! Toutes les cartes sont bien rangées (" + bonnes + "/" + ordre.length + ")."
+          : "💪 Cartes bien rangées : " + bonnes + " / " + ordre.length + ". Les cartes mal placées sont restées dans la boîte : clique dessus pour les replacer, puis reclasse-les !";
+        majScore();
+      }
+    }
+  });
+
+  afficher();
+}
+
+/* ================= FIN D'EXERCICE ================= */
+function verifierFinExo(exo){
+  if(!exo) return;
+  const qs = exo.querySelectorAll(".q");
+  const ms = exo.querySelectorAll(".match-row");
+  let fait = 0, total = 0, bonnes = 0;
+  qs.forEach(function(q){
+    total++;
+    if(q.dataset.fait){ fait++; if(q.classList.contains("bonne")) bonnes++; }
+  });
+  ms.forEach(function(m){
+    total++;
+    if(m.dataset.fait){ fait++; if(m.classList.contains("bonne")) bonnes++; }
+  });
+  const fin = exo.querySelector(".fin-exo");
+  if(fin && fait === total && total > 0){
+    fin.className = "fin-exo show " + (bonnes === total ? "ok" : "ok");
+    fin.textContent = bonnes === total
+      ? "🎉 BRAVO ! Tout est juste : " + bonnes + " / " + total + " étoiles gagnées !"
+      : "💪 C'est fini ! Résultat : " + bonnes + " / " + total + ". Relis les explications en rouge, puis clique sur Tout recommencer pour rejouer.";
+    lire(fin.textContent);
+  }
+}
+
+/* ================= RECOMMENCER ================= */
+function toutRecommencer(){
+  etoiles = 0;
+  document.querySelectorAll(".q").forEach(function(q){
+    delete q.dataset.fait;
+    q.classList.remove("bonne", "mauvaise");
+    q.querySelectorAll(".boutons button").forEach(function(b){ b.disabled = false; b.classList.remove("btn-juste", "btn-faux-choix"); });
+    const fb = q.querySelector(".feedback");
+    fb.classList.remove("show", "ok", "ko");
+  });
+  document.querySelectorAll(".match-row").forEach(function(m){
+    delete m.dataset.fait;
+    m.classList.remove("bonne", "mauvaise");
+    const sel = m.querySelector("select");
+    sel.disabled = false; sel.value = "";
+  });
+  document.querySelectorAll(".fin-exo").forEach(function(f){ f.className = "fin-exo"; f.textContent = ""; });
+  initClassement3();
+  majScore();
+  lire("C'est reparti ! Bon courage !");
+}
+
+/* ================= NAVIGATION ================= */
+function afficherChapitre(num){
+  document.querySelectorAll("section.chapitre").forEach(function(s){ s.classList.remove("visible"); });
+  document.querySelectorAll("nav button").forEach(function(b){ b.classList.remove("active"); });
+  document.getElementById("chap" + num).classList.add("visible");
+  document.getElementById("navb" + num).classList.add("active");
+  window.scrollTo({top: 0, behavior: "smooth"});
+  lire("Chapitre " + num);
+}
+
+/* ================= INIT ================= */
+(function init(){
+  const noms = {1: "🌍 1. Cycle de l'eau", 2: "🏠 2. Assainissement", 3: "🚿 3. Les eaux", 4: "🛠️ 4. Deux réseaux", 5: "🔌 5. Branchements", 6: "🌧️ 6. Eau de pluie"};
+  const nav = document.getElementById("nav");
+  for(let n = 1; n <= 6; n++){
+    const b = document.createElement("button");
+    b.id = "navb" + n;
+    b.textContent = noms[n];
+    b.onclick = function(){ afficherChapitre(n); };
+    nav.appendChild(b);
+  }
+  initMatch();
+  initClassement3();
+  majScore();
+  afficherChapitre(1);
+})();
+</script>
+</body>
+</html>
