@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercices interactifs – Assainissement – Bac Pro Travaux Publics</title>
+<style>
+  :root{
+    --bleu:#1a5276; --bleu-clair:#d6eaf8; --orange:#ca6f1e; --vert:#1e8449;
+    --rouge:#c0392b; --gris:#f4f6f7; --violet:#6c3483;
+  }
+  *{box-sizing:border-box;}
+  body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:var(--gris);color:#212f3d;}
+  header{background:var(--bleu);color:#fff;padding:20px 16px;text-align:center;}
+  header h1{margin:0 0 6px;font-size:1.5em;}
+  header p{margin:0;font-size:.95em;opacity:.9;}
+  .scorebar{background:#154360;padding:10px 16px;color:#fff;display:flex;justify-content:center;gap:24px;flex-wrap:wrap;font-weight:bold;}
+  nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:10px;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 2px 4px rgba(0,0,0,.1);}
+  nav button{border:1px solid var(--bleu);background:#fff;color:var(--bleu);padding:7px 12px;border-radius:18px;cursor:pointer;font-size:.85em;}
+  nav button.active{background:var(--bleu);color:#fff;}
+  main{max-width:960px;margin:0 auto;padding:16px;}
+  .memo{background:var(--bleu-clair);border-left:5px solid var(--bleu);padding:12px 16px;border-radius:6px;margin:14px 0;font-size:.95em;}
+  .memo b{color:var(--bleu);}
+  section.chapitre{display:none;}
+  section.chapitre.visible{display:block;}
+  h2.titre-chap{color:var(--bleu);border-bottom:3px solid var(--bleu);padding-bottom:6px;margin-top:26px;}
+  .exo{background:#fff;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.12);margin:18px 0;padding:16px 18px;}
+  .exo h3{margin:0 0 4px;font-size:1.05em;color:var(--bleu);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .badge{background:var(--orange);color:#fff;border-radius:12px;font-size:.7em;padding:3px 10px;text-transform:uppercase;letter-spacing:.5px;}
+  .exo .consigne{margin:6px 0 12px;font-style:italic;color:#566573;}
+  .q{margin:14px 0;padding:10px;border-radius:8px;background:#fbfcfc;border:1px solid #e5e8e8;}
+  .q p{margin:0 0 8px;font-weight:600;}
+  label.opt{display:block;margin:4px 0;padding:7px 10px;border:1px solid #d5dbdb;border-radius:6px;cursor:pointer;background:#fff;}
+  label.opt:hover{background:var(--bleu-clair);}
+  .q.correcte{border-color:var(--vert);background:#eafaf1;}
+  .q.fausse{border-color:var(--rouge);background:#fdedec;}
+  .expl{display:none;margin-top:8px;padding:8px 10px;border-radius:6px;font-size:.9em;background:#fef9e7;border-left:4px solid var(--f0b27a,#f0b27a);}
+  .expl.show{display:block;}
+  input.trou{border:none;border-bottom:2px solid var(--bleu);background:#ebf5fb;padding:3px 6px;font-size:1em;width:170px;text-align:center;border-radius:4px 4px 0 0;}
+  .trous-texte{line-height:2.4;font-size:1em;}
+  .btns{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;}
+  .btn{border:none;border-radius:8px;padding:10px 18px;font-size:.95em;cursor:pointer;font-weight:bold;}
+  .btn-corriger{background:var(--vert);color:#fff;}
+  .btn-reset{background:#d5dbdb;color:#212f3d;}
+  .resultat{display:none;margin-top:12px;padding:10px 14px;border-radius:8px;font-weight:bold;}
+  .resultat.show{display:block;}
+  .resultat.ok{background:#eafaf1;color:var(--vert);border:1px solid var(--vert);}
+  .resultat.moyen{background:#fef9e7;color:#9c640c;border:1px solid #f0b27a;}
+  .resultat.ko{background:#fdedec;color:var(--rouge);border:1px solid var(--rouge);}
+  /* Appariement */
+  .match-row{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap;}
+  .match-row .gauche{flex:0 0 180px;font-weight:600;background:var(--bleu-clair);padding:8px 10px;border-radius:6px;text-align:center;}
+  .match-row select{flex:1;min-width:220px;padding:8px;border:1px solid #aab7b8;border-radius:6px;font-size:.92em;}
+  /* Ordre */
+  .ordre-item{display:flex;align-items:center;gap:10px;background:#ebf5fb;border:1px solid var(--bleu);border-radius:8px;padding:8px 12px;margin:6px 0;}
+  .ordre-item span{flex:1;font-weight:600;}
+  .ordre-item button{width:34px;height:34px;border:1px solid var(--bleu);background:#fff;color:var(--bleu);border-radius:6px;cursor:pointer;font-size:1em;}
+  .ordre-item button:hover{background:var(--bleu);color:#fff;}
+  /* Classement */
+  .pool{background:#ebf5fb;border:2px dashed var(--bleu);border-radius:8px;padding:10px;min-height:52px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  .carte{background:#fff;border:2px solid var(--bleu);color:var(--bleu);padding:7px 12px;border-radius:20px;cursor:pointer;font-weight:600;font-size:.9em;user-select:none;}
+  .carte.selected{background:var(--orange);border-color:var(--orange);color:#fff;}
+  .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;}
+  .bucket{border:2px solid #aab7b8;border-radius:8px;padding:8px;min-height:90px;background:#fbfcfc;}
+  .bucket h4{margin:0 0 8px;text-align:center;color:var(--bleu);font-size:.9em;}
+  .bucket.selected{border-color:var(--orange);}
+  .bucket.correct{border-color:var(--vert);}
+  .bucket.wrong{border-color:var(--rouge);}
+  .carte.inbucket{background:var(--bleu-clair);}
+  .footer-note{text-align:center;font-size:.8em;color:#7f8c8d;padding:20px;}
+  @media (max-width:600px){
+    .match-row .gauche{flex-basis:100%;}
+    input.trou{width:130px;}
+  }
+  @media print{
+    nav,.btns{display:none;}
+    section.chapitre{display:block !important;}
+    .expl{display:block !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🚧 Exercices interactifs – Les réseaux d'assainissement</h1>
+  <p>Bac Pro Travaux Publics – Réalisation des ouvrages : voirie, terrassement, réseaux, béton armé et maçonnerie</p>
+  <p style="font-size:.85em;">Compétences C1.1 – C1.6 – C2.4 – C3.1 – C4.1 (session 2026)</p>
+</header>
+
+<div class="scorebar">
+  <span>✅ Points : <span id="score-total">0</span> / <span id="score-max">0</span></span>
+  <span>📊 Exercices corrigés : <span id="exos-corriges">0</span> / <span id="exos-total">0</span></span>
+  <button class="btn btn-reset" onclick="toutReinitialiser()">🔄 Tout réinitialiser</button>
+</div>
+
+<nav id="nav"></nav>
+
+<main>
+
+<div class="memo">
+  <b>📌 À retenir avant de commencer :</b> EU = eaux usées &nbsp;•&nbsp; EP = eaux pluviales &nbsp;•&nbsp; EV = eaux-vannes &nbsp;•&nbsp; STEP = station d'épuration &nbsp;•&nbsp; ANC = assainissement non collectif &nbsp;•&nbsp; SPANC = service public d'assainissement non collectif.
+</div>
+
+<!-- ==================== CHAPITRE 1 ==================== -->
+<section class="chapitre" id="chap1">
+  <h2 class="titre-chap">1. Le cycle de l'eau</h2>
+  <div class="memo"><b>Rappel du dossier :</b> sous l'effet de l'énergie solaire et de la pesanteur, l'eau circule entre l'atmosphère, les eaux de surface et le sous-sol. Le cycle est continu : les durées de circulation varient, l'eau infiltrée ne rejoint pas immédiatement une rivière.</div>
+  <div id="ex1"></div>
+  <div id="ex2"></div>
+</section>
+
+<!-- ==================== CHAPITRE 2 ==================== -->
+<section class="chapitre" id="chap2">
+  <h2 class="titre-chap">2. Comprendre l'assainissement</h2>
+  <div class="memo"><b>Rappel du dossier :</b> l'assainissement regroupe la collecte, le transport et le traitement des eaux usées, puis leur rejet dans des conditions compatibles avec la protection des milieux. Une fosse seule ne constitue pas un traitement complet.</div>
+  <div id="ex3"></div>
+  <div id="ex4"></div>
+</section>
+
+<!-- ==================== CHAPITRE 3 ==================== -->
+<section class="chapitre" id="chap3">
+  <h2 class="titre-chap">3. Les fluides transportés et les pollutions</h2>
+  <div class="memo"><b>Rappel du dossier :</b> l'aspect de l'eau ne révèle pas tous les polluants. Une eau claire peut être polluée. Ne jamais déduire la destination d'un effluent à sa seule apparence.</div>
+  <div id="ex5"></div>
+  <div id="ex6"></div>
+</section>
+
+<!-- ==================== CHAPITRE 4 ==================== -->
+<section class="chapitre" id="chap4">
+  <h2 class="titre-chap">4. Les réseaux unitaire et séparatif</h2>
+  <div class="memo"><b>Rappel du dossier :</b> un déversoir d'orage ne traite pas l'eau. Sur chantier, contrôler chaque départ et chaque arrivée avant de refermer la tranchée. Le type de réseau se vérifie : il ne se déduit ni de l'âge du quartier ni de la couleur d'un tampon.</div>
+  <div id="ex7"></div>
+  <div id="ex8"></div>
+  <div id="ex9"></div>
+</section>
+
+<!-- ==================== CHAPITRE 5 ==================== -->
+<section class="chapitre" id="chap5">
+  <h2 class="titre-chap">5. Réseaux mixtes et branchements</h2>
+  <div class="memo"><b>Rappel du dossier :</b> mixte décrit la coexistence de systèmes sur un territoire ; pseudo-séparatif décrit une répartition particulière des eaux. La proximité d'une canalisation ne prouve pas sa destination.</div>
+  <div id="ex10"></div>
+  <div id="ex11"></div>
+  <div id="ex12"></div>
+</section>
+
+<!-- ==================== CHAPITRE 6 ==================== -->
+<section class="chapitre" id="chap6">
+  <h2 class="titre-chap">6. La gestion des eaux pluviales</h2>
+  <div class="memo"><b>Rappel du dossier :</b> stocker n'est pas forcément infiltrer. L'infiltration n'est pas adaptée à tous les terrains et ne doit pas déplacer le risque vers les voisins. Étudier le site avant de choisir la solution.</div>
+  <div id="ex13"></div>
+  <div id="ex14"></div>
+</section>
+
+<p class="footer-note">Exercices construits exclusivement à partir du « Dossier ressources – Les réseaux d'assainissement » – Bac Pro Travaux Publics, session 2026.<br>Cliquer sur une carte puis sur une catégorie pour la classer. Utilisez ▲ ▼ pour remettre en ordre.</p>
+
+</main>
+
+<script>
+"use strict";
+
+/* ================= MOTEUR D'EXERCICES ================= */
+
+function melanger(tab){
+  const t = tab.slice();
+  for(let i = t.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [t[i], t[j]] = [t[j], t[i]];
+  }
+  return t;
+}
+
+function normaliser(s){
+  return (s || "").toString().trim().toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ");
+}
+
+function blocExo(conteneur, exo){
+  const div = document.createElement("div");
+  div.className = "exo";
+  div.id = "exo-" + exo.id;
+  let html = '<h3><span class="badge">' + exo.typeLabel + '</span> ' + exo.titre + '</h3>';
+  html += '<p class="consigne">' + exo.consigne + '</p>';
+  html += '<div class="zone" id="zone-' + exo.id + '"></div>';
+  html += '<div class="btns">' +
+          '<button class="btn btn-corriger" onclick="corriger(\'' + exo.id + '\')">✔ Corriger</button>' +
+          '<button class="btn btn-reset" onclick="reinitialiser(\'' + exo.id + '\')">↺ Recommencer</button>' +
+          '</div>';
+  html += '<div class="resultat" id="res-' + exo.id + '"></div>';
+  div.innerHTML = html;
+  conteneur.appendChild(div);
+  RENDUS[exo.type](document.getElementById("zone-" + exo.id), exo);
+  EXOS_BY_ID[exo.id] = exo;
+}
+
+const RENDUS = {
+  qcm: renderQCM,
+  match: renderMatch,
+  trous: renderTrous,
+  ordre: renderOrdre,
+  classement: renderClassement
+};
+
+/* ---------- Type QCM / Vrai-Faux ---------- */
+function renderQCM(zone, exo){
+  let html = "";
+  exo.questions.forEach(function(q, i){
+    html += '<div class="q" id="q-' + exo.id + '-' + i + '"><p>' + (i + 1) + '. ' + q.q + '</p>';
+    const opts = q.opts.map(function(o, k){ return {t: o, k: k}; });
+    const mel = exo.melangerReponses === false ? opts : melanger(opts);
+    mel.forEach(function(o){
+      html += '<label class="opt"><input type="radio" name="r-' + exo.id + '-' + i + '" value="' + o.k + '"> ' + o.t + '</label>';
+    });
+    html += '<div class="expl" id="e-' + exo.id + '-' + i + '">💡 ' + q.expl + '</div></div>';
+  });
+  zone.innerHTML = html;
+  exo.etat = {repondu: exo.questions.map(function(){ return null; })};
+}
+
+/* ---------- Type Appariement ---------- */
+function renderMatch(zone, exo){
+  const droites = exo.paires.map(function(p){ return p.d; });
+  const melDroites = melanger(droites);
+  let html = "";
+  exo.paires.forEach(function(p, i){
+    html += '<div class="match-row" id="m-' + exo.id + '-' + i + '">' +
+            '<div class="gauche">' + p.g + '</div>' +
+            '<select data-idx="' + i + '"><option value="">— Choisir… —</option>';
+    melDroites.forEach(function(d){
+      html += '<option value="' + d.replace(/"/g, "&quot;") + '">' + d + '</option>';
+    });
+    html += '</select><div class="expl" style="flex-basis:100%;" id="e-' + exo.id + '-' + i + '">💡 ' + p.expl + '</div></div>';
+  });
+  zone.innerHTML = html;
+}
+
+/* ---------- Type Texte à trous ---------- */
+function renderTrous(zone, exo){
+  const parts = exo.texte.split("{}");
+  let html = '<p class="trous-texte">';
+  parts.forEach(function(part, i){
+    html += part;
+    if(i < parts.length - 1){
+      html += '<input class="trou" type="text" data-trou="' + i + '" autocomplete="off" spellcheck="false">';
+    }
+  });
+  html += '</p><div id="expl-trous-' + exo.id + '"></div>';
+  zone.innerHTML = html;
+}
+
+/* ---------- Type Remise en ordre ---------- */
+function renderOrdre(zone, exo){
+  zone.innerHTML = '<div id="liste-' + exo.id + '"></div>' +
+    '<div class="expl" id="e-' + exo.id + '">💡 ' + exo.expl + '</div>';
+  exo.ordreCourant = melanger(exo.items.map(function(_, i){ return i; }));
+  afficherOrdre(exo);
+}
+
+function afficherOrdre(exo){
+  const zone = document.getElementById("liste-" + exo.id);
+  let html = "";
+  exo.ordreCourant.forEach(function(idx, pos){
+    html += '<div class="ordre-item">' +
+      '<span>' + exo.items[idx] + '</span>' +
+      '<button onclick="monter(\'' + exo.id + '\',' + pos + ')" ' + (pos === 0 ? "disabled" : "") + '>▲</button>' +
+      '<button onclick="descendre(\'' + exo.id + '\',' + pos + ')" ' + (pos === exo.ordreCourant.length - 1 ? "disabled" : "") + '>▼</button>' +
+      '</div>';
+  });
+  zone.innerHTML = html;
+}
+
+function monter(id, pos){
+  const exo = EXOS_BY_ID[id];
+  const o = exo.ordreCourant;
+  [o[pos - 1], o[pos]] = [o[pos], o[pos - 1]];
+  afficherOrdre(exo);
+}
+function descendre(id, pos){
+  const exo = EXOS_BY_ID[id];
+  const o = exo.ordreCourant;
+  [o[pos], o[pos + 1]] = [o[pos + 1], o[pos]];
+  afficherOrdre(exo);
+}
+
+/* ---------- Type Classement (cartes) ---------- */
+function renderClassement(zone, exo){
+  exo.selection = null;
+  exo.placement = {};
+  exo.cartes = melanger(exo.items.map(function(it){ return it.t; }));
+  let html = '<p><b>Cartes à classer :</b></p><div class="pool" id="pool-' + exo.id + '"></div>';
+  html += '<div class="buckets" id="buckets-' + exo.id + '">';
+  exo.buckets.forEach(function(b, i){
+    html += '<div class="bucket" data-b="' + i + '" onclick="cliquerBucket(\'' + exo.id + '\',' + i + ')"><h4>' + b + '</h4><div class="contenu" id="cont-' + exo.id + '-' + i + '"></div></div>';
+  });
+  html += '</div><div class="expl" id="e-' + exo.id + '">💡 ' + exo.expl + '</div>';
+  zone.innerHTML = html;
+  afficherClassement(exo);
+}
+
+function afficherClassement(exo){
+  const pool = document.getElementById("pool-" + exo.id);
+  let poolHtml = "";
+  exo.cartes.forEach(function(c){
+    if(!exo.placement[c]){
+      poolHtml += '<span class="carte' + (exo.selection === c ? ' selected' : '') + '" onclick="cliquerCarte(\'' + exo.id + '\',this.textContent)">' + c + '</span>';
+    }
+  });
+  pool.innerHTML = poolHtml || '<span style="color:#7f8c8d;font-size:.85em;">Toutes les cartes sont classées.</span>';
+  exo.buckets.forEach(function(_, i){
+    const cont = document.getElementById("cont-" + exo.id + "-" + i);
+    let h = "";
+    exo.cartes.forEach(function(c){
+      if(exo.placement[c] === i){
+        h += '<span class="carte inbucket" onclick="cliquerCarte(\'' + exo.id + '\',this.textContent)">' + c + '</span> ';
+      }
+    });
+    cont.innerHTML = h;
+  });
+}
+
+function cliquerCarte(id, texte){
+  const exo = EXOS_BY_ID[id];
+  if(exo.selection === texte){ exo.selection = null; }
+  else { exo.selection = texte; }
+  if(exo.placement[texte] !== undefined){ delete exo.placement[texte]; }
+  afficherClassement(exo);
+}
+
+function cliquerBucket(id, idx){
+  const exo = EXOS_BY_ID[id];
+  if(!exo.selection){ return; }
+  exo.placement[exo.selection] = idx;
+  exo.selection = null;
+  afficherClassement(exo);
+}
+
+/* ================= CORRECTION ================= */
+
+function messageResultat(score, max, div){
+  const pct = max ? score / max : 0;
+  let cls = "ko", emoji = "❌";
+  if(pct === 1){ cls = "ok"; emoji = "🎉"; }
+  else if(pct >= 0.5){ cls = "moyen"; emoji = "✅"; }
+  div.className = "resultat show " + cls;
+  div.textContent = emoji + " Score : " + score + " / " + max +
+    (pct === 1 ? " – Parfait ! Tout est correct." :
+     pct >= 0.5 ? " – Continuez, lisez les explications en jaune." :
+     " – Relisez le chapitre et les explications, puis réessayez.");
+}
+
+function corriger(id){
+  const exo = EXOS_BY_ID[id];
+  let score = 0, max = 0;
+
+  if(exo.type === "qcm"){
+    max = exo.questions.length;
+    exo.questions.forEach(function(q, i){
+      const divQ = document.getElementById("q-" + id + "-" + i);
+      const choisi = document.querySelector('input[name="r-' + id + '-' + i + '"]:checked');
+      divQ.classList.remove("correcte", "fausse");
+      document.getElementById("e-" + id + "-" + i).classList.add("show");
+      if(choisi && parseInt(choisi.value, 10) === q.a){
+        score++; divQ.classList.add("correcte");
+      } else {
+        divQ.classList.add("fausse");
+      }
+    });
+  }
+
+  if(exo.type === "match"){
+    max = exo.paires.length;
+    exo.paires.forEach(function(p, i){
+      const row = document.getElementById("m-" + id + "-" + i);
+      const sel = row.querySelector("select");
+      row.classList.remove("correcte", "fausse");
+      document.getElementById("e-" + id + "-" + i).classList.add("show");
+      if(sel.value === p.d){ score++; row.classList.add("correcte"); }
+      else { row.classList.add("fausse"); }
+    });
+  }
+
+  if(exo.type === "trous"){
+    max = exo.reponses.length;
+    const explDiv = document.getElementById("expl-trous-" + id);
+    let expl = '<div class="expl show">💡 Réponses attendues : <b>' +
+      exo.reponses.map(function(r){ return r.accept[0]; }).join("</b>, <b>") + "</b>.</div>";
+    exo.reponses.forEach(function(r, i){
+      const inp = document.querySelector('input[data-trou="' + i + '"][id^="x"], input[data-trou="' + i + '"]');
+      const v = normaliser(inp.value);
+      if(r.accept.some(function(a){ return normaliser(a) === v; })){ score++; inp.style.background = "#eafaf1"; }
+      else { inp.style.background = "#fdedec"; }
+    });
+    explDiv.innerHTML = expl;
+  }
+
+  if(exo.type === "ordre"){
+    max = 1;
+    const bon = exo.items.map(function(_, i){ return i; }).join(",");
+    document.getElementById("e-" + id).classList.add("show");
+    if(exo.ordreCourant.join(",") === bon){ score = 1; }
+  }
+
+  if(exo.type === "classement"){
+    max = exo.items.length;
+    document.getElementById("e-" + id).classList.add("show");
+    exo.items.forEach(function(it){
+      const bi = exo.buckets.indexOf(it.bucket);
+      exo.buckets.forEach(function(_, k){
+        const b = document.querySelector('#buckets-' + id + ' .bucket[data-b="' + k + '"]');
+        b.classList.remove("correct", "wrong");
+      });
+    });
+    const erreurParBucket = {};
+    exo.items.forEach(function(it){
+      const place = exo.placement[it.t];
+      if(place === exo.buckets.indexOf(it.bucket)){ score++; }
+      else {
+        if(place !== undefined){
+          erreurParBucket[place] = (erreurParBucket[place] || 0) + 1;
+        }
+      }
+    });
+    exo.buckets.forEach(function(_, k){
+      const b = document.querySelector('#buckets-' + id + ' .bucket[data-b="' + k + '"]');
+      if(erreurParBucket[k]){ b.classList.add("wrong"); }
+      else if(exo.items.some(function(it){ return exo.placement[it.t] === k; })){ b.classList.add("correct"); }
+    });
+  }
+
+  const div = document.getElementById("res-" + id);
+  messageResultat(score, max, div);
+  EXOS_SCORES[id] = {score: score, max: max};
+  majScoreGlobal();
+}
+
+function reinitialiser(id){
+  const exo = EXOS_BY_ID[id];
+  const zone = document.getElementById("zone-" + id);
+  if(exo.type === "qcm"){ renderQCM(zone, exo); }
+  if(exo.type === "match"){ renderMatch(zone, exo); }
+  if(exo.type === "trous"){ renderTrous(zone, exo); }
+  if(exo.type === "ordre"){ renderOrdre(zone, exo); }
+  if(exo.type === "classement"){ renderClassement(zone, exo); }
+  const res = document.getElementById("res-" + id);
+  res.className = "resultat"; res.textContent = "";
+  delete EXOS_SCORES[id];
+  majScoreGlobal();
+}
+
+function majScoreGlobal(){
+  let s = 0, m = 0, c = 0;
+  Object.keys(EXOS_SCORES).forEach(function(k){
+    s += EXOS_SCORES[k].score; m += EXOS_SCORES[k].max; c++;
+  });
+  document.getElementById("score-total").textContent = s;
+  document.getElementById("score-max").textContent = m;
+  document.getElementById("exos-corriges").textContent = c;
+}
+
+function toutReinitialiser(){
+  Object.keys(EXOS_BY_ID).forEach(function(id){ reinitialiser(id); });
+}
+
+/* ================= NAVIGATION ================= */
+function afficherChapitre(num){
+  document.querySelectorAll("section.chapitre").forEach(function(s){ s.classList.remove("visible"); });
+  document.querySelectorAll("nav button").forEach(function(b){ b.classList.remove("active"); });
+  document.getElementById("chap" + num).classList.add("visible");
+  document.getElementById("navb" + num).classList.add("active");
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+/* ================= CONTENU DES EXERCICES ================= */
+const EXOS = [];
+const EXOS_BY_ID = {};
+const EXOS_SCORES = {};
+
+/* ----- Chapitre 1 : Le cycle de l'eau ----- */
+EXOS.push({
+  id: "ex1", type: "qcm", typeLabel: "QCM", titre: "Le grand et le petit cycle de l'eau",
+  consigne: "Choisis la bonne réponse pour chaque question, puis clique sur « Corriger ».",
+  questions: [
+    {q: "Sous quels effets l'eau circule-t-elle entre l'atmosphère, les eaux de surface et le sous-sol dans le grand cycle ?",
+     opts: ["L'énergie solaire et la pesanteur", "Le vent et la marée", "Les stations de pompage uniquement", "La lumière et le vent"],
+     a: 0, expl: "Le dossier indique : « Sous l'effet de l'énergie solaire et de la pesanteur, l'eau circule entre l'atmosphère, les eaux de surface et le sous-sol. »"},
+    {q: "Lors de la condensation, l'eau retombe sous forme de :",
+     opts: ["Pluie, neige ou grêle", "Rosée uniquement", "Vapeur d'eau", "Graisel"],
+     a: 0, expl: "La vapeur forme des gouttelettes ; l'eau retombe en pluie, neige ou grêle (condensation et précipitations)."},
+    {q: "Le ruissellement, c'est quand :",
+     opts: ["L'eau s'écoule en surface vers les cours d'eau et la mer", "L'eau pénètre dans le sol", "L'eau retourne dans l'air sous forme de vapeur", "L'eau est pompée dans une nappe"],
+     a: 0, expl: "Ruissellement : l'eau s'écoule en surface vers les cours d'eau et la mer. L'infiltration, c'est l'eau qui pénètre dans le sol."},
+    {q: "Dans le petit cycle de l'eau, que produit l'étape « Utiliser » ?",
+     opts: ["Des eaux usées", "De l'eau potable", "Des eaux pluviales uniquement", "Des boues d'épuration"],
+     a: 0, expl: "Étape 4 du petit cycle : « Les usages domestiques produisent des eaux usées. »"},
+    {q: "En assainissement collectif, après la STEP, l'eau traitée est :",
+     opts: ["Restituée au milieu naturel selon les prescriptions", "Redistribuée comme eau potable", "Stockée définitivement dans le réseau", "Rejetée dans le réseau d'eau potable"],
+     a: 0, expl: "Étape 6 : « L'eau traitée est rejetée au milieu selon les prescriptions. » L'épuration ne rend pas automatiquement l'eau potable."},
+    {q: "Sur les chaussées et les toitures imperméables, l'eau de pluie :",
+     opts: ["Ruisselle davantage, car l'infiltration est limitée", "S'infiltre entièrement dans le sol", "Disparaît par évapotranspiration totale", "Est automatiquement potable"],
+     a: 0, expl: "« Les chaussées et les toitures imperméables limitent l'infiltration et augmentent le ruissellement. » Les avaloirs, collecteurs, noues et bassins servent à gérer ces eaux."}
+  ]
+});
+
+EXOS.push({
+  id: "ex2", type: "ordre", typeLabel: "Remise en ordre", titre: "Le parcours de l'eau dans le petit cycle",
+  consigne: "Remets les 6 étapes du petit cycle de l'eau dans le bon ordre (de 1 à 6) avec les boutons ▲ et ▼.",
+  items: ["Capter : prélever l'eau dans une rivière ou une nappe",
+          "Potabiliser : traiter l'eau pour la rendre potable",
+          "Stocker et distribuer vers les usagers",
+          "Utiliser : les usages domestiques produisent des eaux usées",
+          "Collecter et épurer : les canalisations conduisent à la STEP",
+          "Restituer : l'eau traitée est rejetée au milieu"],
+  expl: "Ordre du dossier : 1. Capter – 2. Potabiliser – 3. Stocker et distribuer – 4. Utiliser – 5. Collecter et épurer – 6. Restituer."
+});
+
+/* ----- Chapitre 2 : Comprendre l'assainissement ----- */
+EXOS.push({
+  id: "ex3", type: "qcm", typeLabel: "Vrai / Faux", titre: "Collectif ou non collectif ?",
+  consigne: "Réponds Vrai ou Faux à chaque affirmation, d'après le dossier.",
+  questions: [
+    {q: "L'assainissement regroupe la collecte, le transport et le traitement des eaux usées, puis leur rejet dans des conditions compatibles avec la protection des milieux.",
+     opts: ["Vrai", "Faux"], a: 0, expl: "C'est la définition donnée au début du chapitre 2."},
+    {q: "Les collecteurs acheminent les effluents le plus souvent par gravité.",
+     opts: ["Vrai", "Faux"], a: 0, expl: "« Transporter : acheminer les effluents dans des collecteurs, le plus souvent par gravité. »"},
+    {q: "Un poste de pompage est utilisé lorsque le relief ne permet pas de poursuivre le transport par gravité.",
+     opts: ["Vrai", "Faux"], a: 0, expl: "« Relever si nécessaire : utiliser un poste de pompage lorsque le relief ne permet pas de poursuivre par gravité. »"},
+    {q: "L'eau qui sort d'une station d'épuration est de l'eau potable.",
+     opts: ["Vrai", "Faux"], a: 1, expl: "FAUX. « L'eau qui sort d'une station d'épuration n'est pas de l'eau potable. »"},
+    {q: "Une fosse seule constitue un traitement complet en assainissement non collectif.",
+     opts: ["Vrai", "Faux"], a: 1, expl: "FAUX. Le dossier précise : « Une fosse seule ne constitue pas un traitement complet. »"},
+    {q: "En assainissement non collectif (ANC), le traitement est réalisé sur la parcelle, à proximité du bâtiment, et le SPANC assure des missions de contrôle.",
+     opts: ["Vrai", "Faux"], a: 0, expl: "« Une installation traite les eaux usées à proximité du bâtiment sans raccordement au réseau public de collecte. Le SPANC assure des missions de contrôle. »"},
+    {q: "En assainissement collectif, le branchement relie l'installation privée au réseau public.",
+     opts: ["Vrai", "Faux"], a: 0, expl: "« Le branchement relie l'installation privée au réseau public. » (tableau collectif / non collectif)"}
+  ]
+});
+
+EXOS.push({
+  id: "ex4", type: "match", typeLabel: "Appariement", titre: "Le parcours des eaux usées : étapes et fonctions",
+  consigne: "Pour chaque étape du parcours des eaux usées, sélectionne la fonction correspondante.",
+  paires: [
+    {g: "1. Collecter", d: "Récupérer les eaux à la sortie des bâtiments par les branchements",
+     expl: "La collecte récupère les eaux à la sortie des bâtiments par les branchements."},
+    {g: "2. Transporter", d: "Acheminer les effluents dans des collecteurs, le plus souvent par gravité",
+     expl: "Le transport se fait dans des collecteurs, le plus souvent par gravité."},
+    {g: "3. Relever si nécessaire", d: "Utiliser un poste de pompage quand le relief ne permet pas de poursuivre par gravité",
+     expl: "Le relèvement utilise un poste de pompage en cas de relief défavorable."},
+    {g: "4. Traiter", d: "Retirer une partie des polluants dans une STEP, par des procédés physiques et biologiques",
+     expl: "Le traitement retire une partie des polluants dans une STEP, notamment par des procédés physiques et biologiques."},
+    {g: "5. Rejeter et gérer les résidus", d: "Rejeter l'eau traitée selon les prescriptions et prendre en charge les boues et autres déchets",
+     expl: "Le rejet suit les prescriptions ; les boues et autres déchets doivent être pris en charge."}
+  ]
+});
+
+/* ----- Chapitre 3 : Les fluides et les pollutions ----- */
+EXOS.push({
+  id: "ex5", type: "classement", typeLabel: "Classement", titre: "À quel fluide appartient chaque exemple ?",
+  consigne: "Clique sur une carte, puis clique sur la catégorie qui convient. Clique de nouveau sur une carte placée pour la retirer.",
+  buckets: ["Eaux ménagères", "Eaux-vannes", "Eaux usées d'activités", "Eaux pluviales", "Eaux claires parasites"],
+  items: [
+    {t: "Douche et lavabo", bucket: "Eaux ménagères"},
+    {t: "Cuisine et lessive", bucket: "Eaux ménagères"},
+    {t: "Toilettes (WC)", bucket: "Eaux-vannes"},
+    {t: "Matières fécales, urine et micro-organismes", bucket: "Eaux-vannes"},
+    {t: "Toits et toitures", bucket: "Eaux pluviales"},
+    {t: "Voiries et parkings", bucket: "Eaux pluviales"},
+    {t: "Eau de lavage d'atelier", bucket: "Eaux usées d'activités"},
+    {t: "Huiles, métaux, produits chimiques", bucket: "Eaux usées d'activités"},
+    {t: "Eau de nappe infiltrée", bucket: "Eaux claires parasites"},
+    {t: "Apports indésirables qui augmentent inutilement les volumes", bucket: "Eaux claires parasites"}
+  ],
+  expl: "D'après le tableau des fluides : eaux ménagères (douche, lavabo, cuisine, lessive) ; eaux-vannes (toilettes) ; eaux usées d'activités (pollution variable : huiles, métaux, produits chimiques) ; eaux pluviales (toits, voiries, parkings) ; eaux claires parasites (eau de nappe infiltrée ou apports indésirables)."
+});
+
+EXOS.push({
+  id: "ex6", type: "qcm", typeLabel: "QCM", titre: "Pollution dissoute ou particulaire ?",
+  consigne: "Choisis la bonne réponse, d'après le chapitre 3 du dossier.",
+  questions: [
+    {q: "Une pollution particulaire est :",
+     opts: ["Portée par des particules : sable, matières en suspension", "Mélangée à l'eau à une échelle invisible", "Toujours retirée par une simple grille", "Toujours inoffensive"],
+     a: 0, expl: "« Une pollution particulaire est portée par des particules : sable, matières en suspension. »"},
+    {q: "Une pollution dissouse est :",
+     opts: ["Mélangée à l'eau à une échelle invisible", "Toujours visible à l'œil nu", "Uniquement constituée de sable", "Toujours arrêtée par le dégrillage"],
+     a: 0, expl: "« Une pollution dissoute est mélangée à l'eau à une échelle invisible. »"},
+    {q: "Retenir les déchets avec une grille :",
+     opts: ["Ne retire pas tous les polluants", "Supprime toute la pollution dissoute", "Rend l'eau potable", "Supprime les sables et les matières en suspension"],
+     a: 0, expl: "« Retenir les déchets avec une grille ne retire donc pas tous les polluants. » Une grille ne retient que certains déchets."},
+    {q: "Pour séparer les sables et matières en suspension, on peut utiliser :",
+     opts: ["La décantation ou la filtration selon les particules et le dispositif", "Uniquement le dégrillage", "L'évaporation du réseau", "Le chlorage des canalisations"],
+     a: 0, expl: "« Sables et matières en suspension : séparation possible par décantation ou filtration selon les particules et le dispositif. »"},
+    {q: "Une eau claire et transparente, comme une eau de lavage d'atelier :",
+     opts: ["Peut être polluée : il faut identifier les produits utilisés et les conditions d'admission avant tout rejet", "Est toujours propre et peut être rejetée partout", "Est toujours de l'eau potable", "Doit être rejetée dans le réseau EP sans vérification"],
+     a: 0, expl: "Cas de chantier du dossier : « Une eau de lavage d'atelier paraît transparente. Avant tout rejet, identifier les produits utilisés, la nature de l'activité et les conditions d'admission du service. Un prétraitement peut être nécessaire. »"},
+    {q: "Les eaux non domestiques :",
+     opts: ["Ne sont pas admises automatiquement dans le réseau public", "Sont toujours admises dans le réseau public", "Doivent être rejetées dans le réseau EP", "Sont toujours traitées sur place"],
+     a: 0, expl: "« Les eaux non domestiques ne sont pas admises automatiquement dans le réseau public. »"}
+  ]
+});
+
+/* ----- Chapitre 4 : Les réseaux unitaire et séparatif ----- */
+EXOS.push({
+  id: "ex7", type: "qcm", typeLabel: "QCM", titre: "Le réseau unitaire : temps sec et temps de pluie",
+  consigne: "Choisis la bonne réponse, d'après le chapitre 4.1 du dossier.",
+  questions: [
+    {q: "Un réseau unitaire collecte :",
+     opts: ["Les eaux usées et tout ou partie des eaux pluviales dans une même canalisation", "Uniquement les eaux pluviales", "Uniquement les eaux-vannes", "Les eaux usées et l'eau potable"],
+     a: 0, expl: "« Un réseau unitaire collecte les eaux usées et tout ou partie des eaux pluviales dans une même canalisation. »"},
+    {q: "On trouve notamment le réseau unitaire dans :",
+     opts: ["Des secteurs anciens", "Uniquement les zones industrielles récentes", "Les lotissements neufs uniquement", "Les zones rurales en ANC"],
+     a: 0, expl: "« Il existe notamment dans des secteurs anciens. »"},
+    {q: "Par temps sec, le collecteur unitaire transporte :",
+     opts: ["Principalement les eaux usées vers la STEP", "Uniquement des eaux pluviales", "De l'eau potable", "Uniquement des eaux claires parasites"],
+     a: 0, expl: "« Par temps sec : le collecteur transporte principalement les eaux usées vers la STEP. Des apports parasites peuvent aussi être présents. »"},
+    {q: "Par temps de pluie, en cas de surcharge :",
+     opts: ["Le niveau dépasse le seuil du déversoir d'orage et une partie du mélange peut être déversée", "Toute l'eau est automatiquement traitée", "Le réseau s'arrête", "Les eaux retournent vers les habitations"],
+     a: 0, expl: "« En cas de surcharge, le niveau dépasse le seuil du déversoir d'orage. Une partie du mélange peut être déversée, tandis qu'une autre poursuit son chemin vers la STEP. »"},
+    {q: "Un déversoir d'orage :",
+     opts: ["Ne traite pas l'eau ; le mélange rejeté peut polluer le milieu récepteur", "Traite l'eau avant le rejet", "Rend l'eau potable", "Supprime les eaux parasites"],
+     a: 0, expl: "« Un déversoir d'orage ne traite pas l'eau. Le mélange rejeté peut polluer le milieu récepteur. »"},
+    {q: "Si les capacités du système restent suffisantes pendant une pluie :",
+     opts: ["Les eaux collectées rejoignent la STEP : toute pluie ne provoque pas un déversement", "Le déversoir d'orage fonctionne toujours", "Le réseau unitaire devient séparatif", "Les eaux pluviales sont refusées"],
+     a: 0, expl: "« Toute pluie ne provoque pas un déversement. Si les capacités restent suffisantes, les eaux collectées rejoignent la STEP. »"}
+  ]
+});
+
+EXOS.push({
+  id: "ex8", type: "qcm", typeLabel: "QCM", titre: "Le réseau séparatif et les erreurs de branchement",
+  consigne: "Choisis la bonne réponse, d'après le chapitre 4.2 du dossier.",
+  questions: [
+    {q: "Dans un réseau séparatif :",
+     opts: ["Les eaux usées et les eaux pluviales sont collectées par deux réseaux distincts lorsqu'elles sont toutes deux canalisées", "Tout est mélangé dans un seul collecteur", "Il n'y a jamais de canalisation", "Les EP rejoignent toujours la STEP"],
+     a: 0, expl: "« Le principe séparatif distingue la collecte des eaux usées de la gestion des eaux pluviales. Lorsqu'elles sont toutes deux collectées par canalisations, deux réseaux distincts sont utilisés. »"},
+    {q: "Les WC sont raccordés au réseau d'eaux pluviales (erreur 1). Quelle est la conséquence possible ?",
+     opts: ["Les eaux-vannes peuvent rejoindre le milieu naturel sans traitement : pollution du milieu récepteur", "Une simple surcharge du collecteur EU", "Aucune conséquence", "Une meilleure infiltration"],
+     a: 0, expl: "« Les eaux-vannes suivent le circuit pluvial et peuvent rejoindre le milieu naturel sans traitement des eaux usées. Les matières et les micro-organismes peuvent polluer le milieu récepteur. »"},
+    {q: "Une gouttière est raccordée au réseau d'eaux usées (erreur 2). Quelle est la conséquence possible ?",
+     opts: ["Surcharge du collecteur et du traitement lors des pluies, avec risque de débordement", "Une pollution directe du milieu par des matières fécales", "Aucune conséquence", "Un assèchement de la STEP"],
+     a: 0, expl: "« Les eaux pluviales augmentent les volumes transportés dans le réseau EU et reçus par la STEP. Lors de fortes pluies, cette surcharge peut provoquer des débordements et perturber le traitement. »"},
+    {q: "Quel est l'atout principal du réseau séparatif ?",
+     opts: ["Limiter les apports de pluie à la STEP", "Supprimer tous les contrôles de chantier", "Économiser systématiquement sur le coût global", "Mélanger EU et EP"],
+     a: 0, expl: "Tableau des atouts : « Limiter les apports de pluie à la STEP », à condition d'éviter les mauvais branchements et les entrées d'eau parasites."},
+    {q: "Comment reconnaître le type de réseau d'un secteur ?",
+     opts: ["Lire le plan et sa légende, suivre les branchements, identifier les ouvrages et vérifier avec le service gestionnaire", "Regarder la couleur d'un tampon", "Se fier à l'âge du quartier", "Observer un seul regard"],
+     a: 0, expl: "« Lire le plan et sa légende, suivre les branchements, identifier les ouvrages et vérifier la destination des effluents avec le service gestionnaire. Un seul regard observé ne suffit pas pour conclure. »"},
+    {q: "Sur chantier, en réseau séparatif, quand faut-il contrôler chaque départ et chaque arrivée ?",
+     opts: ["Avant de refermer la tranchée", "Après le remblaiement", "Un an après la réception", "Jamais, si le plan semble bon"],
+     a: 0, expl: "« Sur chantier, contrôler chaque départ et chaque arrivée avant de refermer la tranchée. »"}
+  ]
+});
+
+EXOS.push({
+  id: "ex9", type: "trous", typeLabel: "Texte à trous", titre: "Comparer les réseaux unitaire et séparatif",
+  consigne: "Complète le texte avec un mot par trou, puis corrige. (Majuscules et accents acceptés.)",
+  texte: "Le réseau {} collecte les eaux usées et tout ou partie des eaux pluviales dans une {} canalisation ; il existe notamment dans des secteurs {}. Le réseau {} distingue la collecte des eaux usées de la gestion des eaux pluviales : lorsqu'elles sont toutes deux canalisées, on utilise {} réseaux distincts. Dans les deux cas, le type de réseau se {} : il ne se déduit ni de l'âge du quartier ni de la couleur d'un tampon.",
+  reponses: [
+    {accept: ["unitaire"]},
+    {accept: ["même", "meme", "seule", "unique"]},
+    {accept: ["anciens", "ancien"]},
+    {accept: ["séparatif", "separatif"]},
+    {accept: ["deux", "2"]},
+    {accept: ["vérifie", "verifie", "contrôle", "controle"]}
+  ]
+});
+
+/* ----- Chapitre 5 : Réseaux mixtes et branchements ----- */
+EXOS.push({
+  id: "ex10", type: "qcm", typeLabel: "QCM", titre: "Mixte ou pseudo-séparatif ?",
+  consigne: "Choisis la bonne réponse, d'après le chapitre 5.1 du dossier.",
+  questions: [
+    {q: "Un réseau « mixte », c'est :",
+     opts: ["Une même agglomération qui comporte des secteurs en réseau unitaire et des secteurs en réseau séparatif", "Un réseau où toutes les EP rejoignent les EU", "Un réseau sans aucune canalisation", "Un réseau seulement en ANC"],
+     a: 0, expl: "« Une même agglomération comporte des secteurs en réseau unitaire et des secteurs en réseau séparatif. »"},
+    {q: "Un réseau « pseudo-séparatif », c'est :",
+     opts: ["Certaines EP (par exemple les toitures) rejoignent les EU, d'autres (par exemple la voirie) sont collectées séparément", "Un réseau entièrement séparatif", "Un réseau entièrement unitaire", "Un réseau sans service gestionnaire"],
+     a: 0, expl: "« Certaines eaux pluviales, par exemple celles des toitures, rejoignent les eaux usées. D'autres eaux pluviales, par exemple celles de la voirie, sont collectées séparément. »"},
+    {q: "Le fonctionnement pseudo-séparatif observé sur le terrain :",
+     opts: ["Doit être vérifié auprès du service gestionnaire et ne constitue pas une consigne de raccordement", "Autorise à raccorder les toitures aux EU", "Peut être déduit de la couleur des tampons", "Est identique sur tout le territoire"],
+     a: 0, expl: "« Ce fonctionnement existant doit être vérifié auprès du service gestionnaire et ne constitue pas une consigne de raccordement. »"},
+    {q: "Pour connaître la destination réelle des eaux dans un réseau mixte, il faut :",
+     opts: ["Suivre les liaisons entre les réseaux sur les plans et sur le terrain", "Se fier à l'aspect de l'eau", "Demander aux riverains", "Attendre la première pluie"],
+     a: 0, expl: "« Il faut suivre ces liaisons sur les plans et sur le terrain pour connaître la destination réelle des eaux. »"}
+  ]
+});
+
+EXOS.push({
+  id: "ex11", type: "ordre", typeLabel: "Remise en ordre", titre: "Le parcours du branchement",
+  consigne: "Remets dans l'ordre le parcours des eaux usées du bâtiment au collecteur public.",
+  items: ["Sortie des eaux usées du bâtiment",
+          "Canalisation de branchement",
+          "Boîte de branchement (accessible pour le contrôle et l'entretien)",
+          "Pièce de raccordement (adaptée et étanche)",
+          "Collecteur public"],
+  expl: "Parcours du dossier : sortie des eaux usées du bâtiment → canalisation de branchement → boîte de branchement → pièce de raccordement → collecteur public. Le raccordement doit être adapté et étanche."
+});
+
+EXOS.push({
+  id: "ex12", type: "qcm", typeLabel: "Vrai / Faux", titre: "Vérifier un branchement : les pièges du dossier",
+  consigne: "Réponds Vrai ou Faux, d'après le chapitre 5 du dossier.",
+  questions: [
+    {q: "La canalisation la plus proche n'est pas forcément celle à utiliser.",
+     opts: ["Vrai", "Faux"], a: 0, expl: "Exemple du dossier : « La conduite la plus proche n'est pas forcément celle à utiliser. Il faut relier les sanitaires aux EU et gérer la toiture selon les dispositions prévues pour les EP. »"},
+    {q: "Un couvercle ou sa couleur permet, à lui seul, d'identifier le fluide transporté.",
+     opts: ["Vrai", "Faux"], a: 1, expl: "FAUX. « Un couvercle ou sa couleur ne permet pas, à lui seul, d'identifier le fluide transporté. »"},
+    {q: "La position de la boîte de branchement à proximité de la limite public/privé suffit à définir la responsabilité.",
+     opts: ["Vrai", "Faux"], a: 1, expl: "FAUX. « L'emplacement et le statut des ouvrages sont définis par le règlement du service. La position de la boîte ne suffit pas à définir la responsabilité. »"},
+    {q: "Après exécution, le raccordement doit être reporté sur le plan de récolement.",
+     opts: ["Vrai", "Faux"], a: 0, expl: "Méthode de vérification, étape 4 : « Reporter le raccordement exécuté sur le plan de récolement. »"},
+    {q: "Une vérification avant remblaiement évite une reprise coûteuse et une pollution.",
+     opts: ["Vrai", "Faux"], a: 0, expl: "« La proximité d'une canalisation ne prouve pas sa destination. Une vérification avant remblaiement évite une reprise coûteuse et une pollution. »"},
+    {q: "Pour vérifier le cheminement réel d'un branchement, on peut organiser une inspection ou un traçage adapté avec le service.",
+     opts: ["Vrai", "Faux"], a: 0, expl: "« Vérifier le cheminement réel par inspection ou traçage adapté » et « Organiser les contrôles utiles avec le service : inspection ou traçage adapté. »"}
+  ]
+});
+
+/* ----- Chapitre 6 : La gestion des eaux pluviales ----- */
+EXOS.push({
+  id: "ex13", type: "match", typeLabel: "Appariement", titre: "Les ouvrages de gestion des eaux pluviales",
+  consigne: "Pour chaque ouvrage, sélectionne sa fonction, d'après le tableau du dossier.",
+  paires: [
+    {g: "Noue végétalisée", d: "Collecter en surface, ralentir et stocker ; infiltrer si le sol le permet",
+     expl: "Entretien : retirer les déchets, surveiller les dépôts et la végétation."},
+    {g: "Jardin de pluie", d: "Recevoir temporairement le ruissellement dans un espace planté",
+     expl: "Prévoir l'alimentation, la vidange et le parcours de débordement."},
+    {g: "Revêtement perméable", d: "Laisser traverser l'eau vers une structure adaptée",
+     expl: "Limiter le colmatage ; vérifier la compatibilité avec les usages et le sol."},
+    {g: "Bassin de rétention", d: "Écrêter les apports en stockant puis restituant progressivement",
+     expl: "Maintenir la régulation et la surverse accessibles."},
+    {g: "Toiture végétalisée", d: "Retenir une partie de la pluie et favoriser l'évapotranspiration",
+     expl: "Capacité limitée ; vérifier structure et entretien."}
+  ]
+});
+
+EXOS.push({
+  id: "ex14", type: "qcm", typeLabel: "Vrai / Faux + QCM", titre: "Infiltrer ou pas ? Les vérifications avant décision",
+  consigne: "Réponds aux questions, d'après les chapitres 6.1 et 6.3 du dossier.",
+  questions: [
+    {q: "« Stocker n'est pas forcément infiltrer » : un bassin peut restituer l'eau à un exutoire sans l'infiltrer.",
+     opts: ["Vrai", "Faux"], a: 0, expl: "« Stocker n'est pas forcément infiltrer. Un bassin peut restituer l'eau à un exutoire sans l'infiltrer. »"},
+    {q: "L'infiltration est adaptée à tous les terrains.",
+     opts: ["Vrai", "Faux"], a: 1, expl: "FAUX. « L'infiltration n'est pas adaptée à tous les sites » et « ne doit pas déplacer le risque vers les voisins »."},
+    {q: "Avant d'infiltrer, quelles vérifications le dossier impose-t-il ?",
+     opts: ["Perméabilité du sol, niveau de la nappe, pollution des sols et des eaux, stabilité et proximité des bâtiments", "Uniquement la couleur du sol", "Uniquement la pente de la voirie", "Aucune, si le sol paraît sec"],
+     a: 0, expl: "« Vérifier la perméabilité, le niveau de la nappe, la pollution des sols et des eaux, la stabilité et la proximité des bâtiments. Prévoir les pluies qui dépassent la capacité de stockage. »"},
+    {q: "Si la capacité de stockage est dépassée, que faut-il prévoir ?",
+     opts: ["Une surverse ou un parcours maîtrisé pour gérer les pluies plus fortes", "De laisser l'eau entrer dans les bâtiments", "De boucher le réseau", "Rien : c'est impossible"],
+     a: 0, expl: "« Une surverse ou un parcours maîtrisé permet de gérer les pluies plus fortes. »"},
+    {q: "La gestion à la source, c'est :",
+     opts: ["Limiter le ruissellement avant son arrivée dans les canalisations, en associant infiltration, stockage, évapotranspiration et restitution régulée", "Traiter les eaux usées à la STEP", "Raccorder les gouttières au réseau EU", "Augmenter le diamètre des collecteurs"],
+     a: 0, expl: "« La gestion à la source limite le ruissellement avant son arrivée dans les canalisations. Elle associe selon le site infiltration, stockage, évapotranspiration et restitution régulée. »"},
+    {q: "Ces aménagements peuvent être associés entre eux, par exemple :",
+     opts: ["Une toiture alimente un jardin de pluie, puis une noue ; un bassin reçoit le surplus", "Une noue alimente la STEP directement", "Un bassin remplace le réseau d'eau potable", "Jamais, chaque ouvrage reste isolé"],
+     a: 0, expl: "« Une toiture alimente un jardin de pluie, puis une noue ; un bassin reçoit le surplus. Le choix dépend du terrain et des usages. »"}
+  ]
+});
+
+/* ================= INITIALISATION ================= */
+const CHAPITRES = [
+  {num: 1, titre: "1. Cycle de l'eau", exos: ["ex1", "ex2"]},
+  {num: 2, titre: "2. Assainissement", exos: ["ex3", "ex4"]},
+  {num: 3, titre: "3. Fluides et pollutions", exos: ["ex5", "ex6"]},
+  {num: 4, titre: "4. Unitaire / séparatif", exos: ["ex7", "ex8", "ex9"]},
+  {num: 5, titre: "5. Mixtes et branchements", exos: ["ex10", "ex11", "ex12"]},
+  {num: 6, titre: "6. Eaux pluviales", exos: ["ex13", "ex14"]}
+];
+
+function init(){
+  const nav = document.getElementById("nav");
+  CHAPITRES.forEach(function(c){
+    const b = document.createElement("button");
+    b.id = "navb" + c.num;
+    b.textContent = c.titre;
+    b.onclick = function(){ afficherChapitre(c.num); };
+    nav.appendChild(b);
+  });
+
+  EXOS.forEach(function(exo){
+    const conteneur = document.getElementById(exo.id);
+    let typeLabel = exo.typeLabel, titre = exo.titre, consigne = exo.consigne;
+    blocExo(conteneur, Object.assign({}, exo, {typeLabel: typeLabel, titre: titre, consigne: consigne}));
+  });
+
+  document.getElementById("exos-total").textContent = EXOS.length;
+  afficherChapitre(1);
+}
+
+init();
+</script>
+</body>
+</html>
